@@ -1,4 +1,120 @@
 import { enhanceLanguageMenus } from './js/ag-language-menu.js';
+import { version } from '../package.json';
+import { checkWebRegistry } from './js/version-registry.mjs';
+import { bindVersionInfo } from './js/version-info.mjs';
+const VERSION_CONFIG=Object.freeze({slug:'unit-converter',currentVersion:version,pageUrl:'https://unitconverter.appsandgames.org/'});
+const VERSION_WORDS=Object.freeze({
+  "en": {
+    "published": "Last published web version",
+    "checking": "Checking public version…",
+    "current": "The published web version matches this build.",
+    "older": "The published web version is older than this build.",
+    "newer": "A newer web release is listed.",
+    "unpublished": "No published web release is listed.",
+    "offline": "Public version check unavailable offline.",
+    "failed": "Could not check the public version.",
+    "timeout": "Public version check timed out.",
+    "link": "Open official web app",
+    "check": "Check for updates",
+    "busy": "Checking for updates…",
+    "swChecked": "Browser update check completed.",
+    "swUnavailable": "Browser update check unavailable.",
+    "localVersion": "Current version"
+  },
+  "hr": {
+    "published": "Posljednja objavljena web-verzija",
+    "checking": "Provjeravam javnu verziju…",
+    "current": "Objavljena web-verzija odgovara ovom buildu.",
+    "older": "Objavljena web-verzija starija je od ove verzije.",
+    "newer": "Evidentirana je novija web-verzija.",
+    "unpublished": "Nema evidentirane objavljene web-verzije.",
+    "offline": "Javna verzija nije dostupna bez interneta.",
+    "failed": "Nije moguće provjeriti javnu verziju.",
+    "timeout": "Isteklo je vrijeme provjere javne verzije.",
+    "link": "Otvori službenu web-aplikaciju",
+    "check": "Provjeri ažuriranja",
+    "busy": "Provjeravam ažuriranja…",
+    "swChecked": "Provjera ažuriranja preglednika završena.",
+    "swUnavailable": "Provjera ažuriranja preglednika nije dostupna.",
+    "localVersion": "Trenutačna verzija"
+  },
+  "de": {
+    "published": "Zuletzt veröffentlichte Web-Version",
+    "checking": "Öffentliche Version wird geprüft…",
+    "current": "Die veröffentlichte Web-Version entspricht diesem Build.",
+    "older": "Die veröffentlichte Web-Version ist älter als dieser Build.",
+    "newer": "Eine neuere Web-Version ist verzeichnet.",
+    "unpublished": "Keine veröffentlichte Web-Version verzeichnet.",
+    "offline": "Öffentliche Versionsprüfung offline nicht verfügbar.",
+    "failed": "Die öffentliche Version konnte nicht geprüft werden.",
+    "timeout": "Zeitüberschreitung bei der öffentlichen Versionsprüfung.",
+    "link": "Offizielle Web-App öffnen",
+    "check": "Nach Updates suchen",
+    "busy": "Updates werden geprüft…",
+    "swChecked": "Browser-Updateprüfung abgeschlossen.",
+    "swUnavailable": "Browser-Updateprüfung nicht verfügbar.",
+    "localVersion": "Aktuelle Version"
+  },
+  "it": {
+    "published": "Ultima versione web pubblicata",
+    "checking": "Verifica della versione pubblica…",
+    "current": "La versione web pubblicata corrisponde a questa build.",
+    "older": "La versione web pubblicata è precedente a questa build.",
+    "newer": "È indicata una versione web più recente.",
+    "unpublished": "Nessuna versione web pubblicata indicata.",
+    "offline": "Verifica della versione pubblica non disponibile offline.",
+    "failed": "Impossibile verificare la versione pubblica.",
+    "timeout": "Tempo scaduto durante la verifica della versione pubblica.",
+    "link": "Apri l’app web ufficiale",
+    "check": "Controlla aggiornamenti",
+    "busy": "Controllo aggiornamenti…",
+    "swChecked": "Controllo aggiornamenti del browser completato.",
+    "swUnavailable": "Controllo aggiornamenti del browser non disponibile.",
+    "localVersion": "Versione attuale"
+  },
+  "es": {
+    "published": "Última versión web publicada",
+    "checking": "Comprobando la versión pública…",
+    "current": "La versión web publicada coincide con esta compilación.",
+    "older": "La versión web publicada es anterior a esta compilación.",
+    "newer": "Hay una versión web más reciente registrada.",
+    "unpublished": "No consta una versión web publicada.",
+    "offline": "La comprobación de versión pública no está disponible sin conexión.",
+    "failed": "No se pudo comprobar la versión pública.",
+    "timeout": "Se agotó el tiempo de comprobación de la versión pública.",
+    "link": "Abrir la aplicación web oficial",
+    "check": "Buscar actualizaciones",
+    "busy": "Buscando actualizaciones…",
+    "swChecked": "Comprobación de actualizaciones del navegador completada.",
+    "swUnavailable": "Comprobación de actualizaciones del navegador no disponible.",
+    "localVersion": "Versión actual"
+  },
+  "fr": {
+    "published": "Dernière version web publiée",
+    "checking": "Vérification de la version publique…",
+    "current": "La version web publiée correspond à cette version.",
+    "older": "La version web publiée est antérieure à cette version.",
+    "newer": "Une version web plus récente est répertoriée.",
+    "unpublished": "Aucune version web publiée n’est répertoriée.",
+    "offline": "Vérification de la version publique indisponible hors ligne.",
+    "failed": "Impossible de vérifier la version publique.",
+    "timeout": "Délai de vérification de la version publique dépassé.",
+    "link": "Ouvrir l’application web officielle",
+    "check": "Rechercher les mises à jour",
+    "busy": "Recherche des mises à jour…",
+    "swChecked": "Vérification des mises à jour du navigateur terminée.",
+    "swUnavailable": "Vérification des mises à jour du navigateur indisponible.",
+    "localVersion": "Version actuelle"
+  }
+});
+function refreshVersionInfo(){
+ const words=VERSION_WORDS[document.documentElement.lang]||VERSION_WORDS.en;
+ document.querySelector('#unit-current-version').textContent=words.localVersion+': '+version;
+ const root=document.querySelector('#unit-version-info');root.replaceChildren();
+ bindVersionInfo(root,VERSION_CONFIG,words,checkWebRegistry);
+ root.querySelector('#registry-check').className='unit-update-check';
+ root.querySelector('#registry-link').className='info-payment-action';
+}
     const translations = {
       en: { appTitle:'Unit Converter', info:'Info', language:'Language', instant:'Instant conversion', headline:'Convert without limits.', subhead:'Everyday and technical units in one fast, clear converter.', from:'From', to:'To', clear:'Clear', alsoEquals:'Also equals', copied:'Result copied', invalid:'Enter a valid number', swap:'Swap units', copy:'Copy result', categories:{length:'Length',time:'Time',volume:'Volume',area:'Area',mass:'Mass',power:'Power',data:'Bits & Bytes',energy:'Energy',speed:'Speed',temperature:'Temperature',pressure:'Pressure',fuel:'Fuel consumption',frequency:'Frequency',angle:'Angle'}, notes:{power:'kW and horsepower measure power. kWh is available under Energy.',fuel:'Fuel economy uses inverse conversion; zero cannot be converted.'}},
       hr: { appTitle:'Pretvarač jedinica', info:'Info', language:'Jezik', instant:'Trenutno pretvaranje', headline:'Pretvaraj bez granica.', subhead:'Svakodnevne i tehničke jedinice u jednom brzom i preglednom pretvaraču.', from:'Iz', to:'U', clear:'Obriši', alsoEquals:'Jednako je i', copied:'Rezultat je kopiran', invalid:'Unesite ispravan broj', swap:'Zamijeni jedinice', copy:'Kopiraj rezultat', categories:{length:'Dužina',time:'Vrijeme',volume:'Volumen',area:'Površina',mass:'Masa',power:'Snaga',data:'Bitovi i bajtovi',energy:'Energija',speed:'Brzina',temperature:'Temperatura',pressure:'Tlak',fuel:'Potrošnja goriva',frequency:'Frekvencija',angle:'Kut'}, notes:{power:'kW i konjske snage mjere snagu. kWh se nalazi pod Energija.',fuel:'Potrošnja goriva koristi obrnuti izračun; nula se ne može pretvoriti.'}},
@@ -8,11 +124,11 @@ import { enhanceLanguageMenus } from './js/ag-language-menu.js';
     };
 
     const extraTranslations = {
-      en:{brandTagline:'Free online apps',categoryNav:'Conversion categories',fromUnit:'From unit',toUnit:'To unit',close:'Close',infoTitle:'Information / Donations',donationFree:'The application is free to use, but donations are welcome.',donationPart:'A part of the received donations will be forwarded to various charitable organizations.',donationLargest:'The largest part will be donated to institutions caring for children without adequate parental care.',donationPrompt:'You can make donations to:',cardPayment:'Card Payment (Stripe)',paypalDesc:'Pay securely with PayPal or other payment options offered by PayPal Checkout.',stripeDesc:'Pay securely by card or with payment methods available through Stripe Checkout.',paymentCards:'Debit / Credit Card',digitalWallets:'Digital wallets',paypalAction:'Donate with PayPal ↗',stripeAction:'Donate with Stripe ↗',paymentAvailability:'Available payment methods can vary by country, device and payment provider.',cryptoWallet:'Crypto Wallet:',copyWallet:'Copy',copyWalletDone:'Copied!'},
-      hr:{brandTagline:'Besplatne online aplikacije',categoryNav:'Kategorije pretvaranja',fromUnit:'Početna jedinica',toUnit:'Ciljna jedinica',close:'Zatvori',infoTitle:'Informacije / Donacije',donationFree:'Aplikacija je besplatna za korištenje, ali donacije su dobrodošle.',donationPart:'Dio primljenih donacija bit će proslijeđen raznim dobrotvornim organizacijama.',donationLargest:'Najveći dio bit će doniran ustanovama koje skrbe o djeci bez odgovarajuće roditeljske skrbi.',donationPrompt:'Donirati možete putem:',cardPayment:'Kartično plaćanje (Stripe)',paypalDesc:'Platite sigurno putem PayPala ili drugim načinima plaćanja koje nudi PayPal Checkout.',stripeDesc:'Platite sigurno karticom ili načinima plaćanja dostupnima putem Stripe Checkouta.',paymentCards:'Debitna / kreditna kartica',digitalWallets:'Digitalni novčanici',paypalAction:'Doniraj putem PayPala ↗',stripeAction:'Doniraj putem Stripea ↗',paymentAvailability:'Dostupni načini plaćanja mogu se razlikovati ovisno o državi, uređaju i pružatelju plaćanja.',cryptoWallet:'Kripto novčanici:',copyWallet:'Kopiraj',copyWalletDone:'Kopirano!'},
-      de:{brandTagline:'Kostenlose Online-Apps',categoryNav:'Umrechnungskategorien',fromUnit:'Ausgangseinheit',toUnit:'Zieleinheit',close:'Schließen',infoTitle:'Informationen / Spenden',donationFree:'Die Anwendung kann kostenlos genutzt werden, Spenden sind jedoch willkommen.',donationPart:'Ein Teil der erhaltenen Spenden wird an verschiedene gemeinnützige Organisationen weitergeleitet.',donationLargest:'Der größte Teil wird an Einrichtungen gespendet, die Kinder ohne angemessene elterliche Fürsorge betreuen.',donationPrompt:'Sie können spenden über:',cardPayment:'Kartenzahlung (Stripe)',paypalDesc:'Sicher mit PayPal oder weiteren von PayPal Checkout angebotenen Zahlungsmethoden bezahlen.',stripeDesc:'Sicher per Karte oder mit den über Stripe Checkout verfügbaren Zahlungsmethoden bezahlen.',paymentCards:'Debit- / Kreditkarte',digitalWallets:'Digitale Wallets',paypalAction:'Mit PayPal spenden ↗',stripeAction:'Mit Stripe spenden ↗',paymentAvailability:'Verfügbare Zahlungsmethoden können je nach Land, Gerät und Zahlungsanbieter variieren.',cryptoWallet:'Krypto-Wallets:',copyWallet:'Kopieren',copyWalletDone:'Kopiert!'},
-      it:{brandTagline:'Applicazioni online gratuite',categoryNav:'Categorie di conversione',fromUnit:'Unità di partenza',toUnit:'Unità di arrivo',close:'Chiudi',infoTitle:'Informazioni / Donazioni',donationFree:'L’applicazione è gratuita, ma le donazioni sono benvenute.',donationPart:'Una parte delle donazioni ricevute sarà destinata a varie organizzazioni benefiche.',donationLargest:'La parte maggiore sarà donata a istituti che si occupano di bambini privi di adeguate cure parentali.',donationPrompt:'Puoi effettuare una donazione tramite:',cardPayment:'Pagamento con carta (Stripe)',paypalDesc:'Paga in modo sicuro con PayPal o con gli altri metodi disponibili tramite PayPal Checkout.',stripeDesc:'Paga in modo sicuro con carta o con i metodi disponibili tramite Stripe Checkout.',paymentCards:'Carta di debito / credito',digitalWallets:'Portafogli digitali',paypalAction:'Dona con PayPal ↗',stripeAction:'Dona con Stripe ↗',paymentAvailability:'I metodi di pagamento disponibili possono variare in base al Paese, al dispositivo e al fornitore di pagamento.',cryptoWallet:'Portafogli crypto:',copyWallet:'Copia',copyWalletDone:'Copiato!'},
-      es:{brandTagline:'Aplicaciones gratuitas en línea',categoryNav:'Categorías de conversión',fromUnit:'Unidad de origen',toUnit:'Unidad de destino',close:'Cerrar',infoTitle:'Información / Donaciones',donationFree:'La aplicación es gratuita, pero las donaciones son bienvenidas.',donationPart:'Una parte de las donaciones recibidas se destinará a diversas organizaciones benéficas.',donationLargest:'La mayor parte se donará a instituciones que atienden a niños sin una atención parental adecuada.',donationPrompt:'Puedes realizar una donación mediante:',cardPayment:'Pago con tarjeta (Stripe)',paypalDesc:'Paga de forma segura con PayPal u otros métodos disponibles mediante PayPal Checkout.',stripeDesc:'Paga de forma segura con tarjeta o con los métodos disponibles mediante Stripe Checkout.',paymentCards:'Tarjeta de débito / crédito',digitalWallets:'Carteras digitales',paypalAction:'Donar con PayPal ↗',stripeAction:'Donar con Stripe ↗',paymentAvailability:'Los métodos de pago disponibles pueden variar según el país, el dispositivo y el proveedor de pago.',cryptoWallet:'Monederos de criptomonedas:',copyWallet:'Copiar',copyWalletDone:'¡Copiado!'}
+      en:{brandTagline:'Free online apps',categoryNav:'Conversion categories',fromUnit:'From unit',toUnit:'To unit',close:'Close',infoTitle:'Information / Donations',},
+      hr:{brandTagline:'Besplatne online aplikacije',categoryNav:'Kategorije pretvaranja',fromUnit:'Početna jedinica',toUnit:'Ciljna jedinica',close:'Zatvori',infoTitle:'Informacije / Donacije',},
+      de:{brandTagline:'Kostenlose Online-Apps',categoryNav:'Umrechnungskategorien',fromUnit:'Ausgangseinheit',toUnit:'Zieleinheit',close:'Schließen',infoTitle:'Informationen / Spenden',},
+      it:{brandTagline:'Applicazioni online gratuite',categoryNav:'Categorie di conversione',fromUnit:'Unità di partenza',toUnit:'Unità di arrivo',close:'Chiudi',infoTitle:'Informazioni / Donazioni',},
+      es:{brandTagline:'Aplicaciones gratuitas en línea',categoryNav:'Categorías de conversión',fromUnit:'Unidad de origen',toUnit:'Unidad de destino',close:'Cerrar',infoTitle:'Información / Donaciones',}
     };
 
     Object.entries(extraTranslations).forEach(([language,values])=>Object.assign(translations[language],values));
@@ -269,7 +385,19 @@ import { enhanceLanguageMenus } from './js/ag-language-menu.js';
       }
     };
 
+    translations.fr={"appTitle":"Convertisseur d’unités","info":"Info","language":"Langue","instant":"Conversion instantanée","headline":"Convertissez sans limites.","subhead":"Les unités du quotidien et les unités techniques dans un convertisseur rapide et clair.","from":"De","to":"Vers","clear":"Effacer","alsoEquals":"Équivaut aussi à","copied":"Résultat copié","invalid":"Saisissez un nombre valide","swap":"Inverser les unités","copy":"Copier le résultat","categories":{"length":"Longueur","time":"Temps","volume":"Volume","area":"Surface","mass":"Masse","power":"Puissance","data":"Bits et octets","energy":"Énergie","speed":"Vitesse","temperature":"Température","pressure":"Pression","fuel":"Consommation de carburant","frequency":"Fréquence","angle":"Angle","torque":"Couple","force":"Force","dataRate":"Débit de données","shoes":"Pointures de chaussures","clothing":"Tailles de vêtements","hats":"Tailles de chapeaux","rings":"Tailles de bagues","roman":"Chiffres romains"},"notes":{"power":"Le kW et le cheval-vapeur mesurent la puissance. Le kWh est disponible dans Énergie.","fuel":"La consommation utilise une conversion inverse ; zéro ne peut pas être converti.","shoes":"Comparaison internationale approximative. Les tableaux des marques font référence.","clothing":"Choisissez un profil et un type de vêtement. Les tailles varient selon la marque et la coupe.","hats":"Basé principalement sur le tour de tête. La coupe varie selon la marque.","rings":"Comparaison internationale approximative. Mesurez soigneusement le diamètre intérieur ou la circonférence.","roman":"Chiffres romains standard de 1 à 3999."},"brandTagline":"Applications gratuites en ligne","categoryNav":"Catégories de conversion","fromUnit":"Unité de départ","toUnit":"Unité cible","close":"Fermer","infoTitle":"Informations","switchLight":"Passer au thème clair","switchDark":"Passer au thème sombre","installTitle":"Installer le convertisseur d’unités","installPrompt":"Installez cette application Web pour y accéder rapidement depuis votre appareil.","installAction":"Installer l’application Web","continueBrowser":"Continuer dans le navigateur","installWaiting":"Vérification de la disponibilité de l’installation…","installReady":"L’application est prête à être installée.","installInstalling":"Installation demandée. Suivez les instructions du navigateur.","installDismissed":"Installation annulée. Rouvrez cette page pour réessayer.","installUnavailable":"L’installation automatique n’est pas disponible. Continuez dans le navigateur ou utilisez Installer l’application ou Ajouter à l’écran d’accueil si disponible.","installed":"Le convertisseur d’unités est installé sur cet appareil.","profile":"Profil","garment":"Type de vêtement","men":"Hommes","women":"Femmes","children":"Enfants","tops":"Hauts / vestes","bottoms":"Pantalons / bas","dresses":"Robes","sizeComparison":"Comparaison des tailles","sizeNote":"Ligne sélectionnée en surbrillance · guide approximatif","approx":"env."};
+    unitTranslations.fr={"length":["Millimètre","Centimètre","Mètre","Kilomètre","Pouce","Pied","Yard","Mille","Mille marin"],"time":["Milliseconde","Seconde","Minute","Heure","Jour","Semaine","Mois moyen","Année moyenne"],"volume":["Millilitre","Centilitre","Décilitre","Litre","Mètre cube","Tasse américaine","Once liquide américaine","Gallon américain","Gallon impérial"],"area":["Millimètre carré","Centimètre carré","Mètre carré","Are","Hectare","Kilomètre carré","Pied carré","Yard carré","Acre","Mille carré"],"mass":["Milligramme","Gramme","Kilogramme","Tonne métrique","Once","Livre","Stone"],"power":["Watt","Kilowatt","Mégawatt","Cheval-vapeur métrique","Cheval-vapeur mécanique","BTU par heure"],"torque":["Newton-mètre","Kilonewton-mètre","Livre-pied","Livre-pouce","Kilogramme-force mètre"],"force":["Newton","Kilonewton","Kilogramme-force","Livre-force"],"data":["Bit","Octet","Kilobit","Kilooctet","Kibioctet","Mégabit","Mégaoctet","Mébioctet","Gigabit","Gigaoctet","Gibioctet","Téraoctet","Tébioctet"],"dataRate":["Kilobits par seconde","Mégabits par seconde","Gigabits par seconde","Kilooctets par seconde","Mégaoctets par seconde","Gigaoctets par seconde"],"energy":["Joule","Kilojoule","Mégajoule","Watt-heure","Kilowatt-heure","Calorie","Kilocalorie","Unité thermique britannique"],"speed":["Mètres par seconde","Kilomètres par heure","Milles par heure","Nœud","Pieds par seconde"],"temperature":["Celsius","Fahrenheit","Kelvin"],"pressure":["Pascal","Kilopascal","Bar","Millibar","Livres par pouce carré","Atmosphère standard","Millimètres de mercure"],"fuel":["Litres aux 100 km","Kilomètres par litre","Milles par gallon américain","Milles par gallon impérial"],"frequency":["Hertz","Kilohertz","Mégahertz","Gigahertz","Tours par minute"],"angle":["Degré","Radian","Grade","Tour","Minute d’arc","Seconde d’arc"]};
+    const frenchNames={"EU size":"Taille EU","US Men":"US hommes","US Women":"US femmes","UK size":"Taille UK","Foot length":"Longueur du pied","International":"International","Head circumference":"Tour de tête","US hat size":"Taille chapeau US","UK hat size":"Taille chapeau UK","EU circumference":"Circonférence EU","US size":"Taille US","Japan size":"Taille japonaise","Inner diameter":"Diamètre intérieur","Arabic number":"Nombre arabe","Roman numeral":"Nombre romain","Italian size":"Taille italienne","US / UK":"US / UK","Chest circumference":"Tour de poitrine","Bust circumference":"Tour de poitrine","Waist circumference":"Tour de taille","Jeans waist":"Tour de taille du jean","Age":"Âge","Body height":"Taille corporelle","US kids":"US enfants","UK age":"Âge UK"};
+    const donateCopy={"en":{"navDonate":"Donate","agDonateTitle":"Support Apps & Games","agDonateIntro":"Enjoy our free apps and games? Your voluntary support helps us improve existing applications and create new ones.","agDonateHumanTitle":"Together, we can make a difference","agDonateHumanText":"A portion of the donations we receive will be forwarded to various charitable organizations, with the largest share of these charitable contributions going to institutions caring for children without adequate parental care.","agDonateImpactLine":"Your support can make a difference beyond technology. ❤️","agDonateOptions":"View donation options","agDonateVoluntary":"All donations are voluntary. Our free apps and games remain free for everyone.","agDonateThanks":"Thank you for your support! ❤️"},"hr":{"navDonate":"Doniraj","agDonateTitle":"Podržite Apps & Games","agDonateIntro":"Uživate u našim besplatnim aplikacijama i igrama? Vaša dobrovoljna podrška pomaže nam poboljšavati postojeće aplikacije i stvarati nove.","agDonateHumanTitle":"Zajedno možemo učiniti razliku","agDonateHumanText":"Dio primljenih donacija proslijedit ćemo različitim humanitarnim organizacijama, pri čemu će najveći dio tih humanitarnih sredstava biti namijenjen ustanovama koje skrbe o djeci bez odgovarajuće roditeljske skrbi.","agDonateImpactLine":"Vaša podrška može učiniti razliku i izvan svijeta tehnologije. ❤️","agDonateOptions":"Pogledajte mogućnosti doniranja","agDonateVoluntary":"Sve su donacije dobrovoljne. Naše besplatne aplikacije i igre ostaju besplatne za sve.","agDonateThanks":"Hvala vam na podršci! ❤️"},"de":{"navDonate":"Spenden","agDonateTitle":"Apps & Games unterstützen","agDonateIntro":"Gefallen Ihnen unsere kostenlosen Apps und Spiele? Ihre freiwillige Unterstützung hilft uns, bestehende Anwendungen zu verbessern und neue zu entwickeln.","agDonateHumanTitle":"Gemeinsam können wir etwas bewirken","agDonateHumanText":"Einen Teil der erhaltenen Spenden leiten wir an verschiedene gemeinnützige Organisationen weiter. Der grösste Anteil dieser gemeinnützigen Zuwendungen geht an Einrichtungen, die Kinder ohne angemessene elterliche Betreuung betreuen.","agDonateImpactLine":"Ihre Unterstützung kann auch über die Technologie hinaus etwas bewirken. ❤️","agDonateOptions":"Spendenmöglichkeiten ansehen","agDonateVoluntary":"Alle Spenden sind freiwillig. Unsere kostenlosen Apps und Spiele bleiben für alle kostenlos.","agDonateThanks":"Vielen Dank für Ihre Unterstützung! ❤️"},"it":{"navDonate":"Dona","agDonateTitle":"Sostieni Apps & Games","agDonateIntro":"Ti piacciono le nostre app e i nostri giochi gratuiti? Il tuo sostegno volontario ci aiuta a migliorare le applicazioni esistenti e a crearne di nuove.","agDonateHumanTitle":"Insieme possiamo fare la differenza","agDonateHumanText":"Una parte delle donazioni ricevute sarà devoluta a diverse organizzazioni benefiche. La quota maggiore di questi contributi benefichi sarà destinata a istituti che si occupano di bambini privi di adeguate cure genitoriali.","agDonateImpactLine":"Il tuo sostegno può fare la differenza anche oltre la tecnologia. ❤️","agDonateOptions":"Scopri come donare","agDonateVoluntary":"Tutte le donazioni sono volontarie. Le nostre app e i nostri giochi gratuiti rimangono gratuiti per tutti.","agDonateThanks":"Grazie per il tuo sostegno! ❤️"},"es":{"navDonate":"Donar","agDonateTitle":"Apoya a Apps & Games","agDonateIntro":"¿Disfrutas de nuestras aplicaciones y juegos gratuitos? Tu apoyo voluntario nos ayuda a mejorar las aplicaciones existentes y a crear otras nuevas.","agDonateHumanTitle":"Juntos podemos marcar la diferencia","agDonateHumanText":"Una parte de las donaciones recibidas se destinará a diversas organizaciones benéficas. La mayor parte de estas aportaciones benéficas irá a instituciones que atienden a niños sin cuidados parentales adecuados.","agDonateImpactLine":"Tu apoyo puede marcar la diferencia más allá de la tecnología. ❤️","agDonateOptions":"Ver opciones de donación","agDonateVoluntary":"Todas las donaciones son voluntarias. Nuestras aplicaciones y juegos gratuitos siguen siendo gratuitos para todos.","agDonateThanks":"¡Gracias por tu apoyo! ❤️"},"fr":{"navDonate":"Don","agDonateTitle":"Soutenir Apps & Games","agDonateIntro":"Vous appréciez nos applications et jeux gratuits ? Votre soutien volontaire nous aide à améliorer les applications existantes et à en créer de nouvelles.","agDonateHumanTitle":"Ensemble, nous pouvons faire la différence","agDonateHumanText":"Une partie des dons reçus sera reversée à diverses organisations caritatives. La plus grande part de ces contributions caritatives sera destinée aux établissements qui accueillent des enfants privés de soins parentaux adéquats.","agDonateImpactLine":"Votre soutien peut faire la différence au-delà de la technologie. ❤️","agDonateOptions":"Voir les options de don","agDonateVoluntary":"Tous les dons sont volontaires. Nos applications et jeux gratuits restent gratuits pour tous.","agDonateThanks":"Merci pour votre soutien ! ❤️"}};
+    const infoCopy={"en":["Information","Free converter for everyday and technical units, international sizes and Roman numerals. Calculations take place on your device.","Visit Apps & Games"],"hr":["Informacije","Besplatan pretvarač svakodnevnih i tehničkih jedinica, međunarodnih veličina i rimskih brojeva. Izračuni se obavljaju na vašem uređaju.","Posjeti Apps & Games"],"de":["Informationen","Kostenloser Umrechner für Alltags- und technische Einheiten, internationale Grössen und römische Zahlen. Berechnungen erfolgen auf Ihrem Gerät.","Apps & Games besuchen"],"it":["Informazioni","Convertitore gratuito per unità quotidiane e tecniche, taglie internazionali e numeri romani. I calcoli avvengono sul dispositivo.","Visita Apps & Games"],"es":["Información","Conversor gratuito de unidades cotidianas y técnicas, tallas internacionales y números romanos. Los cálculos se realizan en el dispositivo.","Visitar Apps & Games"],"fr":["Informations","Convertisseur gratuit d’unités du quotidien et techniques, de tailles internationales et de chiffres romains. Les calculs sont effectués sur votre appareil.","Visiter Apps & Games"]};
+    for(const [lang, values] of Object.entries(donateCopy)){
+      const [infoTitle,infoAbout,visitPortal]=infoCopy[lang];
+      Object.assign(translations[lang],values,{infoTitle,infoAbout,visitPortal});
+    }
     const state = {language:'en', theme:'dark', category:'length', lastEdited:'from', clothingProfile:'men', clothingGarment:'tops'};
+    // Preferences are optional: storage may be disabled or throw.
+    function readPreference(key){try{return window.localStorage.getItem(key);}catch{return null;}}
+    function writePreference(key,value){try{window.localStorage.setItem(key,value);}catch{/* Keep the current in-memory choice. */}}
     const els = Object.fromEntries(['categoryStrip','categoryTitle','categoryNote','inputValue','outputValue','fromUnit','toUnit','swapButton','copyButton','clearButton','resultsGrid','equation','languageSelect','themeButton','infoButton','infoDialog','closeInfo','toast','specialControls','profileGroup','profileSelect','profileLabel','garmentGroup','garmentSelect','garmentLabel','comparisonPanel','comparisonTitle','comparisonNote','comparisonHead','comparisonBody','installPanel','installMessage','installAppButton','dismissInstallButton'].map(id=>[id,document.getElementById(id)]));
     enhanceLanguageMenus();
 
@@ -380,6 +508,7 @@ import { enhanceLanguageMenus } from './js/ag-language-menu.js';
 
     function localize(){
       document.documentElement.lang=state.language;
+      refreshVersionInfo();
       document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));
       els.languageSelect.value=state.language;
       els.languageSelect.setAttribute('aria-label',t('language'));
@@ -389,6 +518,9 @@ import { enhanceLanguageMenus } from './js/ag-language-menu.js';
       els.infoButton.setAttribute('aria-label',t('info'));
       applyTheme();
       els.closeInfo.setAttribute('aria-label',t('close'));
+      document.getElementById('donateButton').setAttribute('aria-label',state.language === 'fr' ? 'Faire un don' : t('navDonate'));
+      document.querySelector('#donateDialog a[data-i18n="agDonateOptions"]').href = 'https://appsandgames.org/?lang=' + encodeURIComponent(state.language) + '#donate';
+      document.getElementById('closeDonate').setAttribute('aria-label',t('close'));
       els.swapButton.setAttribute('aria-label',t('swap')); els.swapButton.title=t('swap');
       els.copyButton.setAttribute('aria-label',t('copy')); els.copyButton.title=t('copy');
       els.comparisonTitle.textContent=t('sizeComparison');
@@ -437,6 +569,7 @@ import { enhanceLanguageMenus } from './js/ag-language-menu.js';
 
     function getUnit(id){ return activeCategory().units.find(u=>u.id===id); }
     function unitName(unit){
+      if(state.language==='fr'&&unit.names) return frenchNames[unit.name]??unit.name;
       if(unit.names?.[state.language]) return unit.names[state.language];
       const cat=activeCategory();
       const index=cat.units.indexOf(unit);
@@ -536,21 +669,7 @@ import { enhanceLanguageMenus } from './js/ag-language-menu.js';
     });
     els.clearButton.addEventListener('click',()=>{ els.inputValue.value=''; els.outputValue.value=''; state.lastEdited='from'; els.equation.textContent=''; els.resultsGrid.innerHTML=''; renderComparison(null); els.inputValue.focus(); });
     els.copyButton.addEventListener('click',async()=>{ if(!els.outputValue.value)return; const suffix=state.category==='roman'?'':` ${getUnit(els.toUnit.value).symbol}`; try{await navigator.clipboard.writeText(`${els.outputValue.value}${suffix}`); showToast(t('copied'));}catch{els.outputValue.select();document.execCommand('copy');showToast(t('copied'));} });
-    document.querySelectorAll('[data-copy-wallet]').forEach(button=>button.addEventListener('click',async()=>{
-      const address=button.closest('.wallet')?.querySelector('code')?.textContent?.trim();
-      if(!address)return;
-      try{
-        await navigator.clipboard.writeText(address);
-      }catch{
-        const area=document.createElement('textarea'); area.value=address; area.style.position='fixed'; area.style.opacity='0';
-        document.body.appendChild(area); area.select(); document.execCommand('copy'); area.remove();
-      }
-      button.textContent=t('copyWalletDone');
-      showToast(t('copyWalletDone'));
-      setTimeout(()=>button.textContent=t('copyWallet'),1000);
-    }));
-    els.languageSelect.addEventListener('change',e=>{state.language=e.target.value; localStorage.setItem('unitConverterLanguage',state.language); localize();});
-    els.themeButton.addEventListener('click',()=>{state.theme=state.theme==='dark'?'light':'dark';localStorage.setItem('unitConverterTheme',state.theme);applyTheme();});
+    els.themeButton.addEventListener('click',()=>{state.theme=state.theme==='dark'?'light':'dark';writePreference('unitConverterTheme',state.theme);applyTheme();});
     window.addEventListener('beforeinstallprompt',event=>{
       if(!installActive)return;
       event.preventDefault();
@@ -559,7 +678,7 @@ import { enhanceLanguageMenus } from './js/ag-language-menu.js';
       clearTimeout(installTimer);
       setInstallState(typeof event.prompt==='function'?'ready':'unavailable');
     });
-    window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;clearTimeout(installTimer);localStorage.setItem('unitConverterPwaInstalled','1');setInstallState('installed');showToast(t('installed'));});
+    window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;clearTimeout(installTimer);writePreference('unitConverterPwaInstalled','1');setInstallState('installed');showToast(t('installed'));});
     displayMode.addEventListener?.('change',()=>{if(isStandalone())setInstallState('installed');});
     els.installAppButton.addEventListener('click',async()=>{
       if(!installActive||installState==='installing')return;
@@ -587,9 +706,18 @@ import { enhanceLanguageMenus } from './js/ag-language-menu.js';
     });
     if(installActive&&!isStandalone())installTimer=setTimeout(()=>{if(installState==='waiting')setInstallState('unavailable');},3000);
     if(import.meta.env.PROD && 'serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}
+    const donateButton=document.getElementById('donateButton'),donateDialog=document.getElementById('donateDialog');
+    donateButton.addEventListener('click',()=>donateDialog.showModal());
+    document.getElementById('closeDonate').addEventListener('click',()=>donateDialog.close());
+    donateDialog.addEventListener('click',e=>{const r=donateDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)donateDialog.close()});
+    donateDialog.addEventListener('close',()=>donateButton.focus());
     els.infoButton.addEventListener('click',()=>els.infoDialog.showModal()); els.closeInfo.addEventListener('click',()=>els.infoDialog.close());
     els.infoDialog.addEventListener('click',e=>{const r=els.infoDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)els.infoDialog.close();});
     document.getElementById('year').textContent=new Date().getFullYear();
-    const savedLanguage=localStorage.getItem('unitConverterLanguage'); if(translations[savedLanguage]) state.language=savedLanguage;
-    const savedTheme=localStorage.getItem('unitConverterTheme'); if(savedTheme==='light'||savedTheme==='dark') state.theme=savedTheme;
+    const savedLanguage=readPreference('unitConverterLanguage'); if(Object.hasOwn(translations,savedLanguage)) state.language=savedLanguage;
+    const savedTheme=readPreference('unitConverterTheme'); if(savedTheme==='light'||savedTheme==='dark') state.theme=savedTheme;
     localize();
+    // Synchronize already-started privacy controls and the enhanced language menu.
+    // Register our persistence listener afterwards: restoration is not a user choice.
+    els.languageSelect.dispatchEvent(new Event('change',{bubbles:true}));
+    els.languageSelect.addEventListener('change',e=>{state.language=e.target.value; writePreference('unitConverterLanguage',state.language); localize();});

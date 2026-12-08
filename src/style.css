@@ -502,6 +502,7 @@
       .brand-name small { font-size: .61rem; }
       .icon-button { width: 42px; padding: 0; }
       .icon-button span { display: none; }
+      #donateButton > span[aria-hidden="true"] { display: inline; }
       .language-select { height: 42px; min-width: 70px; padding-left: 9px; padding-right: 25px; }
       .top-actions { gap: 6px; }
       .intro { margin-top: 28px; }
@@ -552,3 +553,11 @@
   cursor: pointer;
 }
 @media (max-width: 319px) { #unit-ad-area { display: none !important; } }
+
+/* Local version controls follow the existing Info palette. */
+.unit-version-section{margin-top:20px;padding-top:16px;border-top:1px solid currentColor;min-width:0}
+.unit-update-check{font:inherit;min-height:44px;max-width:100%;white-space:normal;padding:9px 14px;border:1px solid currentColor;border-radius:12px;color:inherit;background:transparent;cursor:pointer;text-align:center;margin-bottom:12px}
+.unit-update-check:disabled{opacity:.7;cursor:default}
+.unit-update-check:focus-visible,.unit-version-section a:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.unit-version-section [hidden]{display:none!important}
+.unit-version-section p:empty{display:none}

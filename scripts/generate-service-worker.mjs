@@ -2,67 +2,21 @@ import { createHash } from 'node:crypto';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
-
-async function walk(dir) {
-  const entries = await readdir(dir, { withFileTypes: true });
-  const files = [];
-  for (const entry of entries) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) files.push(...await walk(full));
-    else files.push(full);
-  }
-  return files;
-}
-
-const allFiles = await walk(dist);
-const precacheFiles = allFiles
-  .filter((file) => path.basename(file) !== 'sw.js')
-  .filter((file) => {
-    const rel = path.relative(dist, file).split(path.sep).join('/');
-    return rel === 'index.html'
-      || rel === 'manifest.webmanifest'
-      || rel === 'icons/unit-converter.svg'
-      || /^assets\/.*\.(?:js|css)$/.test(rel);
-  })
-  .sort();
-
-const urls = [];
+const assets = (await readdir(path.join(dist, 'assets'), {withFileTypes: true}))
+  .filter(x => x.isFile() && /\.(js|css)$/.test(x.name)).map(x => '/assets/' + x.name).sort();
+if (!assets.some(x => x.endsWith('.js')) || !assets.some(x => x.endsWith('.css'))) throw new Error('Missing JS/CSS');
+const urls = ['/unit-adsterra-loader.js', ...assets, '/icons/unit-converter.svg', '/', '/manifest.webmanifest', '/third-party-notices.txt'];
 const hash = createHash('sha256');
-
-for (const file of precacheFiles) {
-  const rel = path.relative(dist, file).split(path.sep).join('/');
-  const url = rel === 'index.html' ? '/' : '/' + rel;
-  const content = await readFile(file);
-  urls.push(url);
-  hash.update(url);
-  hash.update('\0');
-  hash.update(content);
-  hash.update('\0');
+for (const url of urls) {
+  const bytes = await readFile(path.join(dist, url === '/' ? 'index.html' : url.slice(1)));
+  hash.update(url); hash.update('\0'); hash.update(bytes); hash.update('\0');
 }
-
-const required = ['/', '/manifest.webmanifest', '/icons/unit-converter.svg'];
-for (const url of required) {
-  if (!urls.includes(url)) throw new Error('Missing required precache resource: ' + url);
-}
-
-const assetUrls = urls.filter((url) => url.startsWith('/assets/'));
-if (!assetUrls.some((url) => url.endsWith('.js'))) {
-  throw new Error('No production JavaScript asset found for precache.');
-}
-if (!assetUrls.some((url) => url.endsWith('.css'))) {
-  throw new Error('No production CSS asset found for precache.');
-}
-
-const revision = hash.digest('hex').slice(0, 16);
-const cacheName = 'unit-converter-' + revision;
-const serializedUrls = JSON.stringify(urls, null, 2);
-
+const cacheName = 'unit-converter-' + hash.digest('hex').slice(0, 16) + '-phase77-pause';
 const source = `const CACHE_NAME = ${JSON.stringify(cacheName)};
 const CACHE_PREFIX = 'unit-converter-';
-const PRECACHE_URLS = ${serializedUrls};
+const PRECACHE_URLS = ${JSON.stringify(urls, null, 2)};
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -106,6 +60,16 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
+  if (url.pathname === '/unit-adsterra-loader.js') {
+    event.respondWith(caches.open(CACHE_NAME).then(cache => cache.match('/unit-adsterra-loader.js')).then(hit => hit || Response.error()));
+    return;
+  }
+
+  if (url.pathname === '/third-party-notices.txt') {
+    event.respondWith(caches.match('/third-party-notices.txt').then(cached => cached || fetch(request)));
+    return;
+  }
+
   if (request.mode === 'navigate') {
     event.respondWith(networkFirst(request, '/'));
     return;
@@ -129,7 +93,4 @@ self.addEventListener('fetch', (event) => {
   })());
 });
 `;
-
-await writeFile(path.join(dist, 'sw.js'), source, 'utf8');
-console.log(`Generated dist/sw.js with cache ${cacheName} and ${urls.length} precached resources.`);
-console.log(urls.join('\n'));
+await writeFile(path.join(dist, "sw.js"), source, "utf8");
